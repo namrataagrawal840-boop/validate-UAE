@@ -11,7 +11,7 @@ def summary(r, state, ledger_count=0):
                 payback_typical=pv.get("typical"), payback_safe=pv.get("safe"), horizon=f["horizon"], budget=r["limits"]["budget"],
                 inputs={k: dict(value=A[k]["likely"], label=A[k]["label"]) for k, _ in INPUTS if k in A},
                 buyers=r["stages"]["classify"]["potential_used"], ledger=ledger_count, tests_done=sum(1 for t in (state.get("desk_tests") or {}).values() if t.get("status") == "done"),
-                run=(r.get("run_info") or {}).get("input_hash"))
+                run=(r.get("run_info") or {}).get("input_hash"), model=(r.get("run_info") or {}).get("model_version", "2026.10"))
 
 
 def diff(new, old):
@@ -28,6 +28,10 @@ def diff(new, old):
         ch.append(f"Buyers within reach: {old['buyers']:,.0f} → {new['buyers']:,.0f}")
     for k, name in (("horizon", "Payback time limit (months)"), ("budget", "Budget (AED)")):
         if old.get(k) != new.get(k): ch.append(f"{name}: {old.get(k):,} → {new.get(k):,}")
+    if new.get("model") and new.get("model") != old.get("model", "2026.10"):
+        from . import methods as M
+        for c in M.change_between(old.get("model", "2026.10"), new["model"]):
+            ch.insert(0, f"App updated to version {c['version']} ({c['date']}): {c['effect']}")
     if new.get("ledger", 0) != old.get("ledger", 0): ch.append(f"Evidence records: {old.get('ledger', 0)} → {new.get('ledger', 0)}")
     if new.get("tests_done", 0) != old.get("tests_done", 0): ch.append(f"Desk tests done: {old.get('tests_done', 0)} → {new.get('tests_done', 0)}")
     out = []

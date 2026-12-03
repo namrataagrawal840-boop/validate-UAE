@@ -2,7 +2,7 @@
 import streamlit as st
 
 from app import store
-from ui import report, evidence, finance, insights, lab, decision, monitor, panel, market, social, search, loop, share, extra
+from ui import report, evidence, finance, insights, lab, decision, monitor, panel, market, social, search, loop, share, extra, nearby, trust_page
 from ui.common import ss, user_id, can_edit
 
 
@@ -25,6 +25,7 @@ SECTIONS = {
     "Market size": market.page,
     "Search demand": search.page,
     "Competition": report.tab_competition,
+    "Nearby competitors": nearby.page,
     "Customer panel": panel.page,
     "Social listening": social.page,
     "Market and customers": insights.page,
@@ -36,6 +37,7 @@ SECTIONS = {
     "Validation lab": lab.page,
     "Monitoring": monitor.page,
     "Import results": extra.import_page,
+    "Can I trust this?": trust_page.page,
     "Share and report": share.page,
     "Methods and calibration": extra.methods_page,
     "Audit": report.tab_audit,
@@ -44,11 +46,11 @@ SECTIONS = {
 # Full view: six groups that mirror the simple pages; each group has tabs.
 GROUPS = {
     "Decision": ["Decision", "Improve my idea", "Version history"],
-    "Market": ["Market size", "Search demand", "Competition"],
+    "Market": ["Market size", "Nearby competitors", "Competition", "Search demand"],
     "Customers": ["Customer panel", "Social listening", "Market and customers"],
     "Money": ["Financials", "What-if lab", "Funnel (all 10 stages)"],
     "Tests and evidence": ["Run a test", "Evidence ledger", "Validation lab", "Monitoring", "Import results"],
-    "Report and method": ["Share and report", "Methods and calibration", "Audit", "Assumptions and sources"],
+    "Report and method": ["Can I trust this?", "Share and report", "Methods and calibration", "Audit", "Assumptions and sources"],
 }
 GROUP_OF = {sec: g for g, secs in GROUPS.items() for sec in secs}
 

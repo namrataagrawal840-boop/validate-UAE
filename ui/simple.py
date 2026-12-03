@@ -11,7 +11,7 @@ from ui.market import KIND as MKIND
 from ui.common import ss, esc, aed, pct, num, kpi, section, soft, PASTEL, kind_pill, user_id, approx, rng, payback_line
 from ui.glossary import gloss
 
-PAGES = ["1. Idea", "2. Market", "3. Customers", "4. Money", "5. Decision", "6. Run a test", "7. Share"]
+PAGES = ["1. Idea", "2. Market", "3. Customers", "4. Money", "5. Decision", "6. Can I trust this?", "7. Run a test", "8. Share"]
 
 
 def answer(text, colour="lavender"):
@@ -91,7 +91,7 @@ def market(r, state):
             for x in comp["competitors"][:3]:
                 st.markdown(f"- **{esc(x['name'])}** ({esc(x['type'])}) · threat {round(x['threat'])}/100" + (f" · {aed(x['price_aed'])}/month" if x.get("price_aed") else ""))
             if comp.get("white_space"): st.markdown("**Your edge:** " + esc(", ".join(comp["white_space"][:3])))
-    more(("Market size details", "Market size"), ("Search demand", "Search demand"), ("Competition", "Competition"))
+    more(("Market size details", "Market size"), ("Nearby competitors", "Nearby competitors"), ("Competition", "Competition"), ("Search demand", "Search demand"))
     nxt(1)
 
 
@@ -218,10 +218,16 @@ def decision_page(r, state):
     nxt(4)
 
 
+def trust_page(r, state):
+    from ui import trust_page as TP
+    TP.page(r, state)
+    nxt(5)
+
+
 def test_page(r, state):
     from ui import loop
     loop.page(r, state)
-    nxt(5)
+    nxt(6)
 
 
 def share_page(r, state):
@@ -234,5 +240,5 @@ def render(name):
     r, state = ss.result, ss.state
     loop.progress(r, state)
     {"1. Idea": idea, "2. Market": market, "3. Customers": customers, "4. Money": money, "5. Decision": decision_page,
-     "6. Run a test": test_page, "7. Share": share_page}.get(name, decision_page)(r, state)
+     "6. Can I trust this?": trust_page, "7. Run a test": test_page, "8. Share": share_page}.get(name, decision_page)(r, state)
     share.comments_box(name[3:])

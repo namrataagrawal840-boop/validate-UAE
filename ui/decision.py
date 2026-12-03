@@ -28,6 +28,11 @@ def page(r, state):
     st.markdown(f'<div class="banner" style="background:{bg};border-color:{bd}"><div class="k">Recommendation for {esc(ss.get("pname", ""))}</div>'
                 f'<h2 style="color:{fg}">{esc(b["label"])}</h2><div style="font-size:16px;margin-bottom:8px">{esc(b["plain"])}</div>'
                 + "".join(f"<div>• {esc(x)}</div>" for x in b["reasons"]) + "</div>", unsafe_allow_html=True)
+    from ui.trust_page import badge, LEVEL
+    lvl, tb = badge(r)
+    t1, t2 = st.columns([5, 1.3])
+    t1.markdown(soft(f"<b>Trust level: {lvl}.</b> {esc(tb['plain'])}", LEVEL[lvl][0]), unsafe_allow_html=True)
+    if t2.button("Can I trust this? →", width="stretch", key="trustgo"): goto("Can I trust this?")
     opts = ["launch", "test", "pivot", "stop"]
     st.markdown("".join(f'<span class="pill" style="{"background:" + PASTEL[BANNER[o]][0] + ";color:" + PASTEL[BANNER[o]][2] + ";border:1px solid " + PASTEL[BANNER[o]][1] if o == b["code"] else "opacity:.55"}">'
                         f'{"● " if o == b["code"] else ""}{STATUS[o][1]}</span>' for o in opts), unsafe_allow_html=True)

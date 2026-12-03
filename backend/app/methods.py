@@ -39,3 +39,29 @@ MODELS = [
 ]
 LIMITS = ["No retrospective study yet compares the tool's verdicts with what happened to real ventures; the calibration log starts this with projects that log real results.",
           "Simulations show what follows from the assumptions; they do not test them.", "Published figures age: those older than two years are flagged."]
+
+
+# What changed in the app and how it moved results. Shown in version history when a project is recalculated
+# by a newer model version, and on the Methods and Trust pages.
+CHANGELOG = [
+    dict(version="2026.12.1", date="December 2026", changes=["Nearby competitors page (OpenStreetMap, optional Google Places)", "Can I trust this? page", "Plainer slides and report"],
+         effect="No change to the numbers."),
+    dict(version="2026.11.2", date="November 2026",
+         changes=["UAE population scale set to the official 12.06 million (FCSC) instead of an illustrative 10 million",
+                  "Simulated population calibrated to official emirate and gender shares",
+                  "Payback asked as a time limit with a fixed 6-in-10 safety standard", "Validation score capped at 49 when the plan misses your money limits",
+                  "Desk tests and the desk-checked decision route"],
+         effect="Buyers within reach rose by about 20% (more people really live in the UAE than the old scale assumed), so payback chances and values went up for most projects. "
+                "Scores of plans that miss their money limits dropped to 49. Measured on the cloud-kitchen example: buyers 18,808 → 22,943, paid back in time 55% → 65%, "
+                "value −AED 23k → +AED 89k."),
+    dict(version="2026.10", date="October 2026", changes=["Market size, social listening, search demand, customer panel"], effect="First version with published UAE statistics."),
+]
+
+
+def change_between(old, new):
+    """Changelog entries a project skipped between two model versions (newest first)."""
+    vs = [c["version"] for c in CHANGELOG]
+    if old == new: return []
+    if new not in vs: return []
+    i = vs.index(new); j = vs.index(old) if old in vs else len(vs) - 1
+    return CHANGELOG[i:j]

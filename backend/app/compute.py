@@ -20,7 +20,7 @@ CREDIT = EVD.LABEL_CREDIT  # kept for compatibility
 LABEL = {"measured": "Measured", "benchmarked": "Benchmarked (your source)", "web": "Benchmarked (web source)", "founder": "Founder input",
          "ai": "AI estimate", "critic": "AI estimate, cut by the critic", "derived": "Derived by the model", "prior": "Category prior"}
 DEFAULT_SETTINGS = dict(runs=P.RUNS_MAIN, shocks=2, cycles=True, seasonality=True, seed=2027)
-MODEL_VERSION = "2026.11.2"
+MODEL_VERSION = "2026.12.1"
 SAFETY_STANDARD = .6  # a plan counts as safe when at least 6 in 10 simulated futures pay back within the founder's time limit
 
 

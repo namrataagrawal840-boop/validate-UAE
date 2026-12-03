@@ -14,12 +14,12 @@ from app import store
 from ui.common import ss, esc, pct, aed, section, soft, PASTEL, user_id, refresh, can_edit, payback_line
 from ui.glossary import gloss
 
-SIMPLE = {"Run a test": "6. Run a test", "Share and report": "7. Share"}
+SIMPLE = {"Can I trust this?": "6. Can I trust this?", "Run a test": "7. Run a test", "Share and report": "8. Share", "Nearby competitors": None}
 AUTO = {"search_check": lambda s: bool((s.get("search") or {}).get("evidence_id")), "social_listening": lambda s: bool((s.get("social") or {}).get("evidence_id"))}
 
 
 def goto(page):
-    if ss.get("mode", "Simple") == "Simple" and page in SIMPLE:
+    if ss.get("mode", "Simple") == "Simple" and SIMPLE.get(page):
         ss.simple_page = SIMPLE[page]
     else:
         ss.mode = "Full"; ss.section = page
