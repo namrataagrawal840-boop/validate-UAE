@@ -262,3 +262,97 @@ def evaluate(key, v, result):
                    limitations="Rules change; confirm again before applying.")
         return rec, finding, "in line"
     raise ValueError("This test is done on its own page.")
+
+
+# ---------------- tests the founder designs ----------------
+# Which number a custom test checks: key -> (plain name, evidence area, unit, higher is better)
+TARGETS = {
+    "price": ("What customers will pay per month", "price", "AED per month", True),
+    "fixed": ("Monthly fixed costs (rent, staff, licence)", "fixed", "AED per month", False),
+    "setup": ("Setup cost before opening", "setup", "AED", False),
+    "cac": ("Cost to win one customer", "cac", "AED", False),
+    "var_pct": ("Variable costs (share of each sale)", "var_pct", "% of each sale", False),
+    "churn": ("Customers leaving each month", "churn", "% a month", False),
+    "capacity": ("Most customers you can serve", "capacity", "customers", True),
+    "market": ("Demand: how many people want this", "market", "", True),
+    "pain": ("Whether people feel the problem", "pain", "", True),
+    "competition": ("Competitors and how they compare", "competition", "", True),
+    "regulation": ("Licences, permits and rules", "regulation", "", True),
+    "other": ("Something else", "market", "", True),
+}
+KINDS = {  # what kind of evidence the test produces -> ledger type
+    "quote": "A written quote or price list",
+    "observation": "Something I counted, timed or measured myself",
+    "secondary": "A published figure, report or article",
+    "feedback": "What people told me (interviews, survey)",
+    "behaviour": "What people actually did (sign-ups, clicks, pre-orders)",
+    "transactions": "Real sales or payments",
+}
+VALUE_TARGETS = {"price", "fixed", "setup", "cac", "var_pct", "churn", "capacity"}
+
+
+def custom_spec(name, target, how, kind, success_dir=None, success_value=None, days=7):
+    if not (name or "").strip(): raise ValueError("Give the test a name.")
+    if target not in TARGETS: raise ValueError("Pick what the test checks.")
+    if kind not in KINDS: raise ValueError("Pick what kind of evidence it gives.")
+    if success_dir and success_value is None: raise ValueError("Enter the number for your success line, or choose 'No success line'.")
+    return dict(name=name.strip()[:120], target=target, how=(how or "").strip()[:2000], kind=kind, success_dir=success_dir or None,
+                success_value=None if success_value is None else float(success_value), days=int(days), custom=True)
+
+
+def evaluate_custom(spec, v, result):
+    """A founder-designed test: the number found (optional), what was found in words, a source and a sample size."""
+    name, area, unit, higher = TARGETS[spec["target"]]
+    val = v.get("value"); val = None if val in (None, "") else float(val)
+    words = (v.get("finding") or "").strip(); url = (v.get("url") or "").strip(); n = int(v.get("sample") or 0)
+    if val is None and not words: raise ValueError("Enter the number you found or describe what you found.")
+    parts, direction = [], "in line"
+    if val is not None:
+        parts.append(f"Found {val:,.4g}{' ' + unit if unit else ''}")
+        if spec["target"] in VALUE_TARGETS:
+            plan = result["assumptions"][spec["target"]]["likely"]
+            d = (val - plan) / plan if plan else 0
+            direction = "in line" if abs(d) < .1 else ("better" if (d > 0) == higher else "worse")
+            parts.append(f"the plan assumed {plan:,.4g}")
+    if spec.get("success_dir") and val is not None:
+        ok = val >= spec["success_value"] if spec["success_dir"] == "at least" else val <= spec["success_value"]
+        direction = "better" if ok else "worse"
+        parts.append(f"{'passes' if ok else 'misses'} your success line ({spec['success_dir']} {spec['success_value']:,.4g})")
+    finding = "; ".join(parts) + ("." if parts else "") + (f" {words}" if words else "")
+    rec = dict(claim=f"{spec['name']}: " + (f"{val:,.4g}{' ' + unit if unit else ''}" if val is not None else words[:120]), area=area, ev_type=spec["kind"],
+               collected_on=dt.date.today().isoformat(), geography="target", confidence="medium", verification="partly" if url else "unverified", source_url=url,
+               sample_size=n or None, description=f"Your own test. How it was checked: {spec.get('how') or 'not described'}. Found: {words or '—'}",
+               limitations="Designed and run by the founder; check the method before relying on it.")
+    if val is not None and spec["target"] in VALUE_TARGETS:
+        lo, hi = v.get("low"), v.get("high")
+        rec.update(value_likely=val, value_min=float(lo) if lo not in (None, "") else val * .9, value_max=float(hi) if hi not in (None, "") else val * 1.1)
+    return rec, finding.strip(), direction
+
+
+# Plain help and an example for every box a test asks you to fill in: (test, field) -> (help, example)
+HELP = {
+    ("competitor_prices", "prices"): ("Type one competitor per line: their name, their monthly price in AED, and a link if you have one.", "Kcal, 1200, https://kcalworld.com\nRight Bite, 950\nCalo, 1400"),
+    ("review_count", "rows"): ("Per line: the competitor's name, how many Google reviews it has, and roughly how many months it has been open.", "Kcal JLT, 840, 36\nSalad Box Marina, 310, 18"),
+    ("review_count", "url"): ("A link to one of the Google Maps listings, so anyone can check the count.", "https://maps.app.goo.gl/…"),
+    ("ad_cost", "cpc_low"): ("In Keyword Planner, the low end of 'Top of page bid' for your main phrase, in AED.", "1.50"),
+    ("ad_cost", "cpc_high"): ("The high end of 'Top of page bid', in AED.", "4.80"),
+    ("ad_cost", "conv"): ("Out of 100 visitors, how many become customers. Keep 2 if you don't know.", "2"),
+    ("rent_quotes", "rents"): ("The monthly rent from each written quote, one per line (annual rent ÷ 12).", "18500\n21000\n23000"),
+    ("rent_quotes", "staff"): ("All salaries per month, plus visas, insurance and housing allowance spread per month.", "24000"),
+    ("rent_quotes", "other"): ("Everything else you pay every month: licence spread over 12 months, utilities, software, accountant.", "4500"),
+    ("setup_quotes", "fitout"): ("The total of each fit-out or equipment quote, one per line.", "120000\n145000"),
+    ("setup_quotes", "licence"): ("Licence and permit fees for the first year.", "18000"),
+    ("setup_quotes", "other"): ("Deposits, launch marketing and other one-off costs before opening.", "30000"),
+    ("supplier_quotes", "cogs"): ("What one typical sale costs you in ingredients, materials or delivery.", "22"),
+    ("supplier_quotes", "sale"): ("What the customer pays for that one sale.", "45"),
+    ("supplier_quotes", "commission"): ("The delivery app's or card provider's cut, in percent. 0 if none.", "25"),
+    ("churn_benchmark", "churn"): ("Out of 100 customers, how many stop buying each month according to the source.", "8"),
+    ("capacity_time", "per_hour"): ("How many units (meals, sessions, orders) your planned team finished in one hour of the trial.", "35"),
+    ("capacity_time", "hours"): ("Opening or working hours per day.", "10"),
+    ("capacity_time", "days"): ("Working days per month.", "26"),
+    ("capacity_time", "per_customer"): ("How many units one regular customer uses in a month (e.g. 20 lunches).", "20"),
+    ("licence_check", "activity"): ("The exact activity name in the authority's list.", "Cloud kitchen"),
+    ("licence_check", "authority"): ("Who issues it: DET (Dubai), ADDED (Abu Dhabi), SEDD (Sharjah) or a free zone.", "DET"),
+    ("licence_check", "fee"): ("The licence fee in AED.", "15000"),
+    ("licence_check", "approvals"): ("Any extra approvals the activity needs.", "Dubai Municipality food safety"),
+}

@@ -187,3 +187,18 @@ def test_report_pdf_and_slides(res):
     c = RX.content(r, s, MZ.size(r), [], [], "Kitchen – test", "me")
     pdf, pptx = RX.pdf(c), RX.slides(c)
     assert pdf[:4] == b"%PDF" and len(pdf) > 5000 and pptx[:2] == b"PK"
+
+
+def test_custom_tests_become_evidence(res):
+    _, r = res
+    from app import evidence as EV
+    sp = DT.custom_spec("Call 3 landlords", "fixed", "Phone calls", "quote", "at most", 40000)
+    rec, finding, direction = DT.evaluate_custom(sp, dict(value=30000, finding="Cheapest unit AED 30k", url="drive", sample=3), r)
+    assert EV.is_real(rec) and rec["area"] == "fixed" and rec["value_likely"] == 30000 and direction == "better" and "passes" in finding
+    sp = DT.custom_spec("Lunch queue count", "market", "Count", "observation")
+    rec, finding, _ = DT.evaluate_custom(sp, dict(finding="Queues of 15 at 1pm"), r)
+    assert "value_likely" not in rec and finding == "Queues of 15 at 1pm"
+    with pytest.raises(ValueError): DT.evaluate_custom(sp, dict(), r)
+    with pytest.raises(ValueError): DT.custom_spec("", "fixed", "", "quote")
+    with pytest.raises(ValueError): DT.custom_spec("x", "fixed", "", "quote", "at least", None)
+    assert all(k in DT.TESTS for k, _ in DT.HELP)

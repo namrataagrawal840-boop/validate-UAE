@@ -167,7 +167,7 @@ def hypothesis_card(h, r, state, kit):
                    f"<span class='pill p-lav'>{esc(LB.METHOD_LABEL[method])}</span>"
                    + (f"<span class='pill p-lav'>Simulated: {outlook} ({fmt(unit, sim)})</span>" if outlook else ""), unsafe_allow_html=True)
         b.markdown(f"<div style='text-align:right'><span class='muted' style='font-size:12.5px'>Data collected</span><br><b>{ev['n']:,}</b> / {ev['needed']:,} needed</div>", unsafe_allow_html=True)
-        tabs = st.tabs(["Expected vs actual", "Plan", "Materials", "Record results", "Upload evidence", "Settings"])
+        tabs = st.tabs(["Expected vs actual", "Plan", "Materials", "Record results", "Upload evidence", "✏️ Edit"])
         with tabs[0]:
             c1, c2 = st.columns([1.2, 1])
             with c1: compare_chart(h, ev, sim)
@@ -204,11 +204,18 @@ def hypothesis_card(h, r, state, kit):
         with tabs[4]:
             upload_form(h["id"], f"u{h['id'][:8]}")
         with tabs[5]:
+            share = unit in ("rate", "prob", "growth")
+            word = "at most" if LB.METRICS[h["metric"]][3] == "<=" else "at least"
+            st.markdown("Change the wording of this hypothesis or its **success line**: the result that counts as a pass.")
             with st.form(f"set{h['id']}"):
-                stmt = st.text_area("Hypothesis", h["statement"])
-                thr = st.number_input("Threshold" + (" (as a share, e.g. 0.30 = 30%)" if unit in ("rate", "prob", "growth") else ""), value=float(h["threshold"]), format="%.4f")
-                st.caption("Changing the threshold after seeing results weakens the test. The original value is kept in the plan.")
-                if st.form_submit_button("Save"):
+                stmt = st.text_area("What you believe (the hypothesis)", h["statement"], help="One sentence with a number, e.g. 'At least 30% of visitors will join the waitlist'.")
+                if share:
+                    thr = st.number_input(f"Success line: the test passes if the real result is {word} … %", min_value=0.0, max_value=100.0, value=round(float(h["threshold"]) * 100, 2),
+                                          step=.5, format="%.1f", help="Type 30 for 30%.") / 100
+                else:
+                    thr = st.number_input(f"Success line: the test passes if the real result is {word} …", value=float(h["threshold"]), format="%.2f")
+                st.caption("Set the success line before you test. Moving it after seeing results makes the test meaningless; the original line is kept in the plan.")
+                if st.form_submit_button("Save changes", type="primary"):
                     store.update_hypothesis(user_id(), ss.pid, h["id"], dict(statement=stmt.strip()[:500], threshold=float(thr))); st.rerun()
             with st.popover("Delete hypothesis"):
                 st.write("Results already recorded stay in the evidence ledger and the forecast.")
