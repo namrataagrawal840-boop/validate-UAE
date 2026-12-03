@@ -191,7 +191,7 @@ Or build everything into one container: `docker build -t validate-uae . && docke
 cd backend && python -m pytest -q
 ```
 
-123 tests cover the following (including `tests/test_improvements.py` for payback months, score parts, ranges, desk tests, the desk-checked route, roles, history, imports, calibration, alerts and the report):
+120 tests cover the following (including `tests/test_improvements.py` for payback months, score parts, ranges, desk tests, the desk-checked route, roles, history, imports, calibration, alerts and the report):
 - the synthetic market's independence from the idea, and its match to the population shares
 - the agent simulation (capacity, word of mouth, unhappy customers leaving, competitor reaction, repeatability, customer stories)
 - the aggregate cash model (repeatability, a hand-calculated break-even, shocks adding risk)
